@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXP Option Pricing and Greeks Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#f6f7f9; --card:#ffffff; --accent:#1f5fbf; --warn:#9a5b00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 32px 12px; max-width:1280px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; }
+  .banner { margin:14px 0 0; padding:10px 14px; border:1px solid #f0d9b5; background:#fff8ec; color:var(--warn); border-radius:8px; font-size:13px; }
+  main { max-width:1280px; margin:0 auto; padding:8px 32px 40px; }
+  .kpis { display:grid; grid-template-columns: repeat(5, 1fr); gap:12px; margin:12px 0 20px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .name { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .kpi .val { font-size:24px; font-weight:600; margin-top:4px; font-variant-numeric: tabular-nums; }
+  .kpi .unit { font-size:12px; color:var(--muted); margin-top:2px; }
+  .kpi .contract { font-size:13px; margin-top:6px; font-variant-numeric: tabular-nums; }
+  h2 { font-size:16px; margin:26px 0 10px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; min-height:380px; }
+  .note { color:var(--muted); font-size:12.5px; margin:6px 4px 0; line-height:1.45; }
+  footer { color:var(--muted); font-size:12px; max-width:1280px; margin:0 auto; padding:0 32px 32px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">AXP option pricing and Greeks</h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="banner" id="banner" style="display:none"></div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <p class="sub" style="margin:0 0 6px"><a href="index.html">← Module 4 valuation dashboard</a></p>
+  <div class="grid">
+    <div class="card"><div id="fig_value_S"></div><p class="note">Option value across stock prices today, compared with intrinsic value at expiry.</p></div>
+    <div class="card"><div id="tbl_fd" style="padding:10px 12px"></div><p class="note">Greek validation: analytic values compared with central finite differences on the course CRR American price.</p></div>
+  </div>
+  <h2>Greek sensitivities</h2>
+  <div class="grid">
+    <div class="card"><div id="fig_delta"></div><p class="note">Delta rises from 0 to e<sup>−qT</sup> as the call moves into the money. Closer to expiry the transition becomes a step near the strike.</p></div>
+    <div class="card"><div id="fig_gamma"></div><p class="note">Gamma is the curvature of value and peaks near the strike. It grows sharply as time to expiry shrinks, which is where nonlinear exposure is greatest.</p></div>
+    <div class="card"><div id="fig_vega_S"></div><p class="note">Vega in dollars per 1 volatility point. It is largest near the money for this long-dated option.</p></div>
+    <div class="card"><div id="fig_vega_sig"></div><p class="note">Vega across volatility levels at the current stock price.</p></div>
+    <div class="card"><div id="fig_theta_S"></div><p class="note">Theta in dollars per calendar day. Decay is largest near the strike.</p></div>
+    <div class="card"><div id="fig_theta_T"></div><p class="note">Theta across time to expiry at the current stock price. For this out-of-the-money strike, daily decay peaks some weeks before expiry and then fades as the remaining time value shrinks. An at-the-money option would decay fastest at the very end.</p></div>
+  </div>
+
+  <h2>Approximation versus full repricing</h2>
+  <div class="grid">
+    <div class="card" style="grid-column: 1 / -1"><div id="fig_approx"></div><p class="note">Change in option value per share. The delta-only estimate is linear. Delta-gamma adds curvature. Full repricing uses the CRR American lattice. The gap widens for larger moves because the Greeks themselves change.</p></div>
+  </div>
+</main>
+<footer id="footer"></footer>
+
+<script>
+const D = /*__PAYLOAD__*/null;
+const m = D.meta;
+const fmt = (x, d=2) => Number(x).toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d});
+document.getElementById("title").textContent = `${m.ticker} option pricing and Greeks — ${m.option}`;
+document.getElementById("subtitle").textContent =
+  `Valuation date ${m.date} · S = $${fmt(m.S0)} · K = $${fmt(m.K)} · T = ${fmt(m.T,3)} yr · r = ${(m.r*100).toFixed(2)}% (cont.) · q = ${(m.q*100).toFixed(2)}% · σ = ${(m.sigma*100).toFixed(1)}%`;
+if (m.placeholder) {
+  const b = document.getElementById("banner");
+  b.style.display = "block";
+  b.textContent = "Market bid, ask and implied volatility are placeholders until they're replaced with the broker quote for the valuation date. Model values and Greeks are computed from the current inputs.";
+}
+const G = D.greeks;
+const kp = [
+  ["Delta", G.delta, 4, "$ per $1 in S, per share", G.delta*D.mult, "per $1 in S, per contract"],
+  ["Gamma", G.gamma, 5, "Δ per $1 in S, per share", G.gamma*D.mult, "Δ shares per $1, per contract"],
+  ["Vega", G.vega, 3, "$ per 1 vol point, per share", G.vega*D.mult, "$ per vol point, per contract"],
+  ["Theta", G.theta, 4, "$ per calendar day, per share", G.theta*D.mult, "$ per day, per contract"],
+  ["Rho", G.rho, 3, "$ per 1 pct-pt in r, per share", G.rho*D.mult, "$ per pct-pt, per contract"],
+];
+document.getElementById("kpis").innerHTML = kp.map(k =>
+  `<div class="kpi"><div class="name">${k[0]}</div><div class="val">${fmt(k[1],k[2])}</div><div class="unit">${k[3]}</div><div class="contract">${fmt(k[4],2)} <span class="unit">${k[5]}</span></div></div>`).join("");
+
+const base = {margin:{l:60,r:20,t:48,b:52}, font:{family:"-apple-system, Segoe UI, Roboto, Arial", size:12, color:"#1d2433"},
+  paper_bgcolor:"#fff", plot_bgcolor:"#fff", hovermode:"x unified", legend:{orientation:"h", y:-0.22},
+  xaxis:{gridcolor:"#eef0f4", zeroline:false}, yaxis:{gridcolor:"#eef0f4", zeroline:false}};
+const cfg = {responsive:true, displaylogo:false};
+const C = ["#1f5fbf", "#d1495b", "#2a9d8f", "#e9a03b", "#6c757d"];
+function marks(extra={}) {
+  return { shapes:[
+    {type:"line", x0:m.S0, x1:m.S0, yref:"paper", y0:0, y1:1, line:{color:"#1d2433", width:1, dash:"dot"}},
+    {type:"line", x0:m.K,  x1:m.K,  yref:"paper", y0:0, y1:1, line:{color:"#d1495b", width:1, dash:"dash"}}],
+    annotations:[
+    {x:m.S0, yref:"paper", y:1.02, text:`S₀ $${fmt(m.S0,0)}`, showarrow:false, font:{size:11}, xanchor:"right"},
+    {x:m.K, yref:"paper", y:1.02, text:`K $${fmt(m.K,0)}`, showarrow:false, font:{size:11, color:"#d1495b"}, xanchor:"left"}], ...extra };
+}
+const L = (title, xt, yt, extra={}) => Object.assign({}, base, {title:{text:title, x:0.02, font:{size:14}},
+  xaxis:Object.assign({}, base.xaxis, {title:xt}), yaxis:Object.assign({}, base.yaxis, {title:yt})}, extra);
+
+
+
+
+// Value vs S
+Plotly.newPlot("fig_value_S", [
+  {x:D.S_grid, y:D.value_S, name:"Value today (BSM)", line:{color:C[0]}},
+  {x:D.S_grid, y:D.S_grid.map(s=>Math.max(s-m.K,0)), name:"Intrinsic value at expiry", line:{color:C[4], dash:"dot"}}],
+  L("Option value vs stock price", "Stock price (USD)", "USD per share", marks()), cfg);
+// Delta / gamma
+const sl = (obj, i) => Object.keys(obj).map((k,j)=>({x:D.S_grid, y:obj[k], name:k, line:{color:C[j], width: j===0?2.5:1.5}}));
+Plotly.newPlot("fig_delta", sl(D.delta), L("Delta vs stock price", "Stock price (USD)", "Delta ($ per $1)", marks()), cfg);
+Plotly.newPlot("fig_gamma", sl(D.gamma), L("Gamma vs stock price", "Stock price (USD)", "Gamma (Δ per $1)", marks()), cfg);
+// Vega
+Plotly.newPlot("fig_vega_S", [{x:D.S_grid, y:D.vega_S, name:"Vega", line:{color:C[2]}}],
+  L("Vega vs stock price", "Stock price (USD)", "$ per 1 vol point", marks()), cfg);
+Plotly.newPlot("fig_vega_sig", [{x:D.sig_grid.map(v=>v*100), y:D.vega_sig, name:"Vega", line:{color:C[2]}}],
+  L("Vega vs volatility", "Volatility (%)", "$ per 1 vol point", {shapes:[{type:"line", x0:m.sigma*100, x1:m.sigma*100, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#1d2433", width:1}}],
+    annotations:[{x:m.sigma*100, yref:"paper", y:1.02, text:`σ ${(m.sigma*100).toFixed(0)}%`, showarrow:false, font:{size:11}}]}), cfg);
+// Theta
+Plotly.newPlot("fig_theta_S", [{x:D.S_grid, y:D.theta_S, name:"Theta", line:{color:C[3]}}],
+  L("Theta vs stock price", "Stock price (USD)", "$ per calendar day", marks()), cfg);
+Plotly.newPlot("fig_theta_T", [{x:D.T_grid.map(t=>t*365), y:D.theta_T, name:"Theta", line:{color:C[3]}}],
+  L("Theta vs time to expiry", "Days to expiry", "$ per calendar day", {xaxis:Object.assign({}, base.xaxis, {title:"Days to expiry", autorange:"reversed"})}), cfg);
+// Approximation
+Plotly.newPlot("fig_approx", [
+  {type:"bar", x:D.approx.move, y:D.approx.d, name:"Delta only", marker:{color:C[4]}},
+  {type:"bar", x:D.approx.move, y:D.approx.dg, name:"Delta + gamma", marker:{color:C[0]}},
+  {type:"bar", x:D.approx.move, y:D.approx.full, name:"Full CRR repricing", marker:{color:C[2]}}],
+  L("Estimated vs actual change in option value", "Stock price move", "Δ option value (USD per share)", {barmode:"group"}), cfg);
+const fd = D.fd;
+document.getElementById("tbl_fd").innerHTML = "<h3 style='font-size:14px;margin:4px 0 8px'>Greek validation</h3><table style='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums'><tr style='text-align:left;color:#5b6475'><th>Greek</th><th>Analytic</th><th>Finite diff.</th><th>Bump</th><th>Rel. diff</th></tr>" +
+  fd.map(r=>`<tr style='border-top:1px solid #e3e6ec'><td style='padding:5px 0'>${r.greek}</td><td>${fmt(r.primary,5)}</td><td>${fmt(r.fd,5)}</td><td>${r.bump}</td><td>${fmt(r.rel,2)}%</td></tr>`).join("") + "</table>";
+document.getElementById("footer").textContent =
+  "Greeks are local sensitivities computed with analytic Black-Scholes-Merton formulas and validated against finite differences on the course CRR American price. They are not forecasts. Source: valuation_option_lab.ipynb (Module 5 sections).";
+</script>
+</body>
+</html>
