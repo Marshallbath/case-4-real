@@ -2,22 +2,22 @@
   "model": {
     "company": "American Express Company",
     "ticker": "AXP",
-    "valuation_date": "2026-12-07",
-    "spot": 308.43,
+    "valuation_date": "2026-12-08",
+    "spot": 310.11,
     "strike": 330.0,
-    "maturity_years": 1.0274,
+    "maturity_years": 1.0247,
     "risk_free_rate": 0.0462,
     "dividend_yield": 0.0123,
-    "volatility": 0.28,
+    "volatility": 0.3219,
     "volatility_type": "implied",
     "option_type": "call",
     "exercise_style": "american",
     "lattice_steps": 500,
-    "market_bid": 29.1,
-    "market_ask": 30.9,
+    "market_bid": 31.3,
+    "market_ask": 32.25,
     "dcf_value": 349.79,
     "comps_value": 343.23,
-    "market_mid": 30.0
+    "market_mid": 31.775
   },
   "analyst_targets": [
     370.0,
@@ -39,7 +39,7 @@
     "max": 425.0
   },
   "valuation": {
-    "Current market": 308.43,
+    "Current market": 310.11,
     "Comparable companies": 343.23,
     "Student DCF": 349.79,
     "Analyst median": 360.0
@@ -86,58 +86,58 @@
       "weighted_payoff": 7.7
     }
   ],
-  "valuation_weighted_expected_payoff": 30.230483444802815,
+  "valuation_weighted_expected_payoff": 30.234254630511682,
   "belief_decomposition": {
     "weight_zero_payoff": 0.09999999999999998,
     "weight_positive_payoff": 0.9,
     "weighted_terminal_payoff": 31.7,
-    "discount_factor": 0.9536430108770604
+    "discount_factor": 0.9537619757259206
   },
   "distribution_comparison": {
-    "analyst_log_dispersion": 0.08534021190661349,
-    "crr_horizon_volatility": 0.28381007734046376,
+    "analyst_log_dispersion": 0.08534021190661348,
+    "crr_horizon_volatility": 0.3258512150767586,
     "message": "Analyst targets are narrower than the volatility input used by CRR."
   },
   "lattice": {
-    "price": 30.111118437629333,
-    "u": 1.0127732625391574,
-    "d": 0.9873878359435229,
-    "p_star": 0.4995710493521257,
-    "dt": 0.0020548000000000003
+    "price": 36.064506620577305,
+    "u": 1.0146792060129977,
+    "d": 0.9855331557737573,
+    "p_star": 0.4987406931760482,
+    "dt": 0.0020494
   },
   "validation": {
     "valid_risk_neutral_probability": true,
     "inside_theoretical_bounds": true,
     "put_call_parity_pass": true,
     "convergence_pass": true,
-    "parity_residual": 1.2580159136632574e-11,
-    "convergence_gap": -0.016390676767272794
+    "parity_residual": -1.595878984517185e-11,
+    "convergence_gap": -0.040682148012045616
   },
   "convergence": [
     {
       "steps": 25,
-      "price": 29.968441897471894
+      "price": 35.72526049078527
     },
     {
       "steps": 50,
-      "price": 30.100467729244016
+      "price": 36.209190258296516
     },
     {
       "steps": 100,
-      "price": 30.11317041754303
+      "price": 35.9983433931266
     },
     {
       "steps": 200,
-      "price": 30.12750909746227
+      "price": 36.1051882152401
     },
     {
       "steps": 500,
-      "price": 30.111118420694996
+      "price": 36.06450606722805
     }
   ],
   "comparison": {
-    "Analyst-scenario discounted expected payoff": 30.230483444802815,
-    "CRR risk-neutral lattice value": 30.111118437629333,
-    "Observed market midpoint": 30.0
+    "Analyst-scenario discounted expected payoff": 30.234254630511682,
+    "CRR risk-neutral lattice value": 36.064506620577305,
+    "Observed market midpoint": 31.775
   }
 }

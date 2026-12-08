@@ -14,8 +14,8 @@ Inputs changed in `data/company_inputs.csv` (the protected CRR function and vali
 2. `risk_free_rate`: 0.0467 → **0.0462**. The 1-year Treasury par yield is semiannual-compounded, but `crr()` uses `exp(r·dt)`, so the rate is converted to continuous compounding: r = 2·ln(1 + 0.0467/2) = 0.0462.
 3. `lattice_steps`: 200 → **500**, chosen from the course convergence check at 25–500 steps.
 
-**Why it improved the model:** the value now reflects the contract's actual exercise right and a consistent compounding convention, at a lattice size where the price has converged. CRR value: $30.19 (v1) → about $30.11 (v2).
+**Why it improved the model:** the value now reflects the contract's actual exercise right and a consistent compounding convention, at a lattice size where the price has converged. CRR value: $36.17 (v1) → $36.06 (v2), using the observed 2026-12-08 quote and implied volatility.
 **Affected:** assumptions (exercise style, rate), the CRR output, the convergence check and the dashboard values.
 
 ## v1 — Initial model
-AXP Dec 17 2027 $330 call: European exercise, quoted par yield, 200 steps. Inputs kept unchanged in `data/company_inputs_v1_original.csv`.
+AXP Dec 17 2027 $330 call (valuation date 2026-12-08, S = $310.11, IV 32.19%, bid/ask 31.30/32.25): European exercise, quoted par yield, 200 steps. Inputs kept unchanged in `data/company_inputs_v1_original.csv`.

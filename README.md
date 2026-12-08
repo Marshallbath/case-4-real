@@ -7,12 +7,12 @@ Modules 4 and 5 individual portfolio project, built on the course's Valuation-to
 - **Module 5 Greeks dashboard:** https://marshallbath.github.io/case-4-real/greeks.html
 - **Revision note:** [`CHANGELOG.md`](CHANGELOG.md) · **AI-use disclosure:** [`AI_USE.md`](AI_USE.md)
 
-**Selected option:** AXP Dec 17 2027 $330 call (`AXP271217C00330000`), American exercise, multiplier 100. Valuation date 2026-12-07, stock $308.43.
+**Selected option:** AXP Dec 17 2027 $330 call (`AXP271217C00330000`), American exercise, multiplier 100. Valuation date 2026-12-08, stock $310.11; quote bid $31.30 / ask $32.25, implied volatility 32.19%, volume 6, open interest 207 (Yahoo Finance).
 
 ## Repository development history
 **Initial model (v1):** course CRR lattice on the AXP $330 call with European exercise, the quoted 1-year Treasury par yield (4.67%) and 200 steps. It also produces five analyst-informed states (5/25/50/75/95th percentiles of nine dated 12-month targets, weights 10/20/40/20/10%) and a discounted scenario payoff. Inputs are kept in `data/company_inputs_v1_original.csv`.
 
-**Model improvement (v2):** American exercise (matches the listed contract), conversion of the par yield to a continuous rate (r = 2 ln(1 + y/2) = 0.0462) to match `crr()`'s `exp(r·dt)` growth, and 500 lattice steps chosen from the convergence check. CRR value: $30.19 → $30.11. The protected `crr()` function and validation tests are unchanged.
+**Model improvement (v2):** American exercise (matches the listed contract), conversion of the par yield to a continuous rate (r = 2 ln(1 + y/2) = 0.0462) to match `crr()`'s `exp(r·dt)` growth, and 500 lattice steps chosen from the convergence check. CRR value: $36.17 → $36.06. The protected `crr()` function and validation tests are unchanged.
 
 **Module 5 Greeks extension (v3):** analytic delta, gamma, vega, theta and rho with disclosed units (per share and per contract). Central finite-difference validation on the CRR American price, with a gamma diagnosis. Delta-only, delta-gamma and five-factor approximations compared with full repricing. Module 5 checks. An interactive Plotly Greeks dashboard (`docs/greeks.html`) and a generated decision memo.
 
@@ -34,7 +34,7 @@ tools/run_notebook.py                fallback executor if Jupyter is unavailable
 GitHub Actions runs the notebook on every push to `main` and deploys `docs/`. In **Settings → Pages**, set Source to **GitHub Actions**. To run locally: `pip install -r requirements.txt` then `jupyter nbconvert --to notebook --execute --inplace valuation_option_lab.ipynb`.
 
 ## Data caveat
-The option bid, ask and implied volatility are placeholders (flagged in `data/source_documentation.csv`) until they're replaced with the quote observed on the valuation date. The DCF value is a documented stand-in until it's replaced with the student's own DCF. The notebook reports both as WARN checks.
+The DCF value is a documented stand-in until it's replaced with the student's own DCF (`dcf_value` in `data/company_inputs.csv`). All market inputs are observed and dated in `data/source_documentation.csv`.
 
 ---
 *Course package notes:* see `CLASSROOM-ASSIGNMENT.md`, `INPUT-GUIDE.md` and `GRADING-RUBRIC.md`.

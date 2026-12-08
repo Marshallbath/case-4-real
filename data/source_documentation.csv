@@ -1,11 +1,13 @@
 input_name,value,observation_date,source,method_or_note
-Spot price,308.43,2026-12-07,FinancialContent / StreetInsider quote page,Official NYSE closing price
-Strike,330,2026-12-07,Selected contract AXP271217C00330000,American-style listed call; multiplier 100
-Maturity (years),1.0274,2026-12-07,Expiration 2027-12-17 (Stock Options Channel expiration list),375 calendar days / 365
-Risk-free rate,0.0462,2026-12-04,U.S. Treasury 1-year par yield via StockMarketWatch,v1 uses the quoted par yield; v2 converts to continuous: 2 ln(1 + y/2) = 0.0462
-Dividend yield,0.0123,2026-12-07,FinancialContent quote page; $0.95 quarterly dividend (Zacks Q3 2026),3.80 / 308.43; continuous yield
-Volatility,0.28,PLACEHOLDER,PLACEHOLDER - replace with broker implied volatility for AXP271217C00330000,30-day ATM IV was about 25% in Oct 2026 (OptionCharts)
-Option bid,29.10,PLACEHOLDER,PLACEHOLDER - replace with broker bid observed 2026-12-07,No free source returned a live quote for this long-dated contract
-Option ask,30.90,PLACEHOLDER,PLACEHOLDER - replace with broker ask observed 2026-12-07,Same as above
-DCF value,349.79,2026-12-07,STAND-IN - replace with student DCF,Two-stage FCFE: 2027 EPS 20.19 x 90% payout; 10% growth 4 yrs; 4% terminal; ke = 4.67% + 1.13 x 5%
-Comparable value,343.23,2026-12-07,Zacks 2027 consensus EPS 20.19; VCPScanner forward P/E (COF 9.7x / SYF 7.9x / V 24.3x / MA 25.2x),Peer median forward P/E 17.0 x 20.19 (P/E data dated May 2026)
+Spot price,310.11,2026-12-08,Yahoo Finance AXP quote (NYSE real-time; observed 3:56 PM EST),Same observation time as the option bid/ask
+Strike,330,2026-12-08,Selected contract AXP271217C00330000 (Yahoo Finance),American-style listed call; contract multiplier 100
+Maturity (years),1.0247,2026-12-08,Expiration 2027-12-17 (Yahoo Finance contract page),374 calendar days / 365
+Risk-free rate,0.0462,2026-12-04,U.S. Treasury 1-year par yield 4.67% via StockMarketWatch,v1 uses the quoted par yield 0.0467; v2 converts to continuous: 2 ln(1 + y/2) = 0.0462
+Dividend yield,0.0123,2026-12-08,Yahoo Finance forward dividend 3.80 (1.23%); $0.95 quarterly (ex-date 2027-01-08),3.80 / 310.11 = 1.23%; modeled as continuous yield
+Volatility,0.3219,2026-12-08,Yahoo Finance options chain implied volatility for AXP271217C00330000,Implied volatility quoted by Yahoo for this contract
+Option bid,31.30,2026-12-08,Yahoo Finance contract page AXP271217C00330000 (observed ~3:55 PM EST),Last trade 31.26 on 2026-12-07 2:51 PM
+Option ask,32.25,2026-12-08,Yahoo Finance contract page AXP271217C00330000 (observed ~3:55 PM EST),Spread 0.95 (3.0% of midpoint)
+Option volume,6,2026-12-08,Yahoo Finance contract page,Thin trading: midpoint treated as a mechanical reference
+Open interest,207,2026-12-08,Yahoo Finance contract page,Contracts outstanding
+DCF value,349.79,2026-12-08,STAND-IN - replace with student DCF,Two-stage FCFE: 2027 EPS 20.19 x 90% payout; 10% growth 4 yrs; 4% terminal; ke = 4.67% + 1.13 x 5%
+Comparable value,343.23,2026-12-08,Zacks 2027 consensus EPS 20.19; VCPScanner forward P/E (COF 9.7x / SYF 7.9x / V 24.3x / MA 25.2x),Peer median forward P/E 17.0 x 20.19 (P/E data dated May 2026)
