@@ -30,7 +30,7 @@
 </head>
 <body>
 <header>
-  <h1 id="title">AXP option pricing and Greeks</h1>
+  <h1 id="title">AXP valuation, option pricing and Greeks (Modules 4 and 5)</h1>
   <div class="sub" id="subtitle"></div>
   <div class="banner" id="banner" style="display:none"></div>
 </header>
@@ -69,7 +69,7 @@
   </div>
 
   <h2 style="font-size:19px;margin-top:34px">Integrated decision memo</h2>
-  <div class="card" style="min-height:0;padding:18px 24px;line-height:1.55;font-size:14.5px" id="memo"></div>
+  <div class="card" style="min-height:0;padding:18px 24px;line-height:1.55;font-size:14.5px" id="memo"><!--__MEMO__--></div>
 </main>
 <footer id="footer"></footer>
 
@@ -187,7 +187,6 @@ Plotly.newPlot("fig_approx", [
 const fd = D.fd;
 document.getElementById("tbl_fd").innerHTML = "<h3 style='font-size:14px;margin:4px 0 8px'>Greek validation</h3><table style='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums'><tr style='text-align:left;color:#5b6475'><th>Greek</th><th>Analytic</th><th>Finite diff.</th><th>Bump</th><th>Rel. diff</th></tr>" +
   fd.map(r=>`<tr style='border-top:1px solid #e3e6ec'><td style='padding:5px 0'>${r.greek}</td><td>${fmt(r.primary,5)}</td><td>${fmt(r.fd,5)}</td><td>${r.bump}</td><td>${fmt(r.rel,2)}%</td></tr>`).join("") + "</table>";
-document.getElementById("memo").innerHTML = D.memo_html || "";
 document.getElementById("footer").textContent =
   "Greeks are local sensitivities computed with analytic Black-Scholes-Merton formulas and validated against finite differences on the course CRR American price. They are not forecasts. Source: valuation_option_lab.ipynb. Course dashboard: index.html.";
 </script>
