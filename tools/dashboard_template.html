@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AXP Option Pricing and Greeks Dashboard</title>
+<title>AXP Valuation-to-Option Pricing and Greeks Dashboard (Modules 4 and 5)</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
   :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#f6f7f9; --card:#ffffff; --accent:#1f5fbf; --warn:#9a5b00; }
@@ -35,9 +35,20 @@
   <div class="banner" id="banner" style="display:none"></div>
 </header>
 <main>
-  <div class="kpis" id="kpis"></div>
 
-  <p class="sub" style="margin:0 0 6px"><a href="index.html">← Module 4 valuation dashboard</a></p>
+  <h2 style="font-size:19px;margin-top:8px">Module 4 — Valuation and option pricing</h2>
+  <div class="kpis" id="kpis4"></div>
+  <div class="grid">
+    <div class="card"><div id="fig_anchors"></div><p class="note">Equity anchors per share: the student DCF, the comparable-company value and analyst targets, measured against the market price (dotted line).</p></div>
+    <div class="card"><div id="fig_targets"></div><p class="note">Individual 12-month analyst targets with publication dates. Targets are valuation opinions, not probabilities. The dotted line is spot and the dashed line is the strike.</p></div>
+    <div class="card"><div id="fig_states"></div><p class="note">Five analyst-informed states (5th–95th percentile) with subjective weights 10/20/40/20/10%. Bars show the call payoff at expiry. These weights are not risk-neutral probabilities.</p></div>
+    <div class="card"><div id="fig_values"></div><p class="note">The analyst-scenario value is a belief-weighted discounted payoff. The CRR value is the no-arbitrage benchmark. Bid, midpoint and ask are the observed market quote.</p></div>
+    <div class="card"><div id="fig_conv"></div><p class="note">CRR convergence at 25–500 steps (course convergence check).</p></div>
+    <div class="card"><div id="tbl_checks" style="padding:10px 12px"></div><p class="note">Course validation tests and lattice parameters. p* is a pricing probability, not a forecast.</p></div>
+  </div>
+
+  <h2 style="font-size:19px;margin-top:34px">Module 5 — Option Greeks</h2>
+  <div class="kpis" id="kpis"></div>
   <div class="grid">
     <div class="card"><div id="fig_value_S"></div><p class="note">Option value across stock prices today, compared with intrinsic value at expiry.</p></div>
     <div class="card"><div id="tbl_fd" style="padding:10px 12px"></div><p class="note">Greek validation: analytic values compared with central finite differences on the course CRR American price.</p></div>
@@ -56,6 +67,9 @@
   <div class="grid">
     <div class="card" style="grid-column: 1 / -1"><div id="fig_approx"></div><p class="note">Change in option value per share. The delta-only estimate is linear. Delta-gamma adds curvature. Full repricing uses the CRR American lattice. The gap widens for larger moves because the Greeks themselves change.</p></div>
   </div>
+
+  <h2 style="font-size:19px;margin-top:34px">Integrated decision memo</h2>
+  <div class="card" style="min-height:0;padding:18px 24px;line-height:1.55;font-size:14.5px" id="memo"></div>
 </main>
 <footer id="footer"></footer>
 
@@ -63,7 +77,7 @@
 const D = /*__PAYLOAD__*/null;
 const m = D.meta;
 const fmt = (x, d=2) => Number(x).toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d});
-document.getElementById("title").textContent = `${m.ticker} option pricing and Greeks — ${m.option}`;
+document.getElementById("title").textContent = `${m.ticker} valuation, option pricing and Greeks — ${m.option}`;
 document.getElementById("subtitle").textContent =
   `Valuation date ${m.date} · S = $${fmt(m.S0)} · K = $${fmt(m.K)} · T = ${fmt(m.T,3)} yr · r = ${(m.r*100).toFixed(2)}% (cont.) · q = ${(m.q*100).toFixed(2)}% · σ = ${(m.sigma*100).toFixed(1)}%`;
 if (m.placeholder) {
@@ -101,6 +115,49 @@ const L = (title, xt, yt, extra={}) => Object.assign({}, base, {title:{text:titl
 
 
 
+
+// ---------------- Module 4 ----------------
+const M4 = D.m4;
+const tbl = (rows, head) => "<table style='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums'>" +
+  (head ? "<tr style='text-align:left;color:#5b6475'>" + head.map(h=>`<th style='padding:4px 0'>${h}</th>`).join("") + "</tr>" : "") +
+  rows.map(r=>"<tr style='border-top:1px solid #e3e6ec'>" + r.map(c=>`<td style='padding:5px 0'>${c}</td>`).join("") + "</tr>").join("") + "</table>";
+const k4 = [["CRR value", "$"+fmt(M4.values["CRR American"]), "American, " + M4.lattice.steps + " steps"],
+            ["Analyst-scenario value", "$"+fmt(M4.values["Analyst scenario"]), "discounted, belief-weighted"],
+            ["Market midpoint", "$"+fmt(M4.values["Midpoint"]), "bid $"+fmt(M4.values["Bid"])+" / ask $"+fmt(M4.values["Ask"])],
+            ["Midpoint − CRR", (M4.values["Midpoint"]-M4.values["CRR American"]<0?"−$":"+$")+fmt(Math.abs(M4.values["Midpoint"]-M4.values["CRR American"])), "under the stated assumptions"],
+            ["Risk-neutral p*", fmt(M4.lattice.p_star,4), "u "+fmt(M4.lattice.u,4)+" · d "+fmt(M4.lattice.d,4)]];
+document.getElementById("kpis4").innerHTML = k4.map(k=>`<div class="kpi"><div class="name">${k[0]}</div><div class="val">${k[1]}</div><div class="unit">${k[2]}</div></div>`).join("");
+const ak = Object.keys(M4.anchors);
+Plotly.newPlot("fig_anchors", [{type:"scatter", mode:"markers+text", x:ak.map(k=>M4.anchors[k]), y:ak, marker:{size:14, color:ak.map(k=>k==="Market price"?"#1d2433":C[0])},
+  text:ak.map(k=>"$"+fmt(M4.anchors[k])), textposition:"middle right", hovertemplate:"%{y}: $%{x:.2f}<extra></extra>"}],
+  L("Equity value per share", "USD per share", "", {hovermode:"closest", showlegend:false, margin:{l:150,r:60,t:48,b:52},
+    shapes:[{type:"line", x0:m.S0, x1:m.S0, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#1d2433", width:1}}]}), cfg);
+Plotly.newPlot("fig_targets", [{type:"scatter", mode:"markers", x:M4.targets.map(t=>t.target), y:M4.targets.map(t=>t.analyst),
+  customdata:M4.targets.map(t=>t.date), marker:{size:11, color:C[2]}, hovertemplate:"%{y}<br>$%{x:.0f}<br>%{customdata}<extra></extra>"}],
+  L("Analyst price targets (12-month)", "Target (USD)", "", Object.assign(marks(), {hovermode:"closest", showlegend:false, margin:{l:190,r:20,t:48,b:52}})), cfg);
+Plotly.newPlot("fig_states", [
+  {type:"bar", x:M4.states.map(s=>s.state), y:M4.states.map(s=>s.option_payoff), name:"Payoff at expiry", marker:{color:C[0]},
+   customdata:M4.states.map(s=>[s.terminal_price, s.subjective_weight, s.weighted_payoff]),
+   hovertemplate:"%{x}<br>Terminal price $%{customdata[0]:.2f}<br>Weight %{customdata[1]:.0%}<br>Payoff $%{y:.2f}<br>Weighted $%{customdata[2]:.2f}<extra></extra>"},
+  {type:"scatter", mode:"lines+markers", x:M4.states.map(s=>s.state), y:M4.states.map(s=>s.terminal_price), name:"Terminal stock price", yaxis:"y2", line:{color:C[1]}}],
+  L("Five analyst-informed states", "", "Payoff (USD per share)", {hovermode:"closest", yaxis2:{title:"Terminal price (USD)", overlaying:"y", side:"right", showgrid:false}}), cfg);
+const vk = Object.keys(M4.values);
+Plotly.newPlot("fig_values", [{type:"bar", x:vk, y:vk.map(k=>M4.values[k]), marker:{color:[C[3],C[0],C[4],"#3b4252",C[4]]},
+  text:vk.map(k=>"$"+fmt(M4.values[k])), textposition:"outside", hovertemplate:"%{x}: $%{y:.2f}<extra></extra>"}],
+  L("Option value per share: models vs market", "", "USD per share", {hovermode:"closest", showlegend:false}), cfg);
+Plotly.newPlot("fig_conv", [{x:M4.conv.map(c=>c.steps), y:M4.conv.map(c=>c.price), mode:"lines+markers", name:"CRR (European benchmark)", line:{color:C[0]}}],
+  L("CRR convergence", "Lattice steps", "Option value (USD)", {xaxis:Object.assign({}, base.xaxis, {title:"Lattice steps", type:"log"}), showlegend:false}), cfg);
+const V = M4.validation;
+document.getElementById("tbl_checks").innerHTML = "<h3 style='font-size:14px;margin:4px 0 8px'>Model checks</h3>" + tbl([
+  ["Valid risk-neutral probability (0 < p* < 1)", V.valid_risk_neutral_probability ? "PASS" : "FAIL"],
+  ["Inside theoretical bounds", V.inside_theoretical_bounds ? "PASS" : "FAIL"],
+  ["European put-call parity", (V.put_call_parity_pass ? "PASS" : "FAIL") + ` (residual ${V.parity_residual.toExponential(1)})`],
+  ["Lattice convergence (|V500 − V200| < 0.05)", (V.convergence_pass ? "PASS" : "FAIL") + ` (gap ${fmt(V.convergence_gap,4)})`],
+  ["Early-exercise premium (American − European)", "$"+fmt(M4.early_ex,4)],
+  ["Dividend treatment", "continuous yield q = " + (m.q*100).toFixed(2) + "%"],
+  ["Analyst distribution vs CRR volatility", M4.dist_msg]]);
+
+// ---------------- Module 5 ----------------
 // Value vs S
 Plotly.newPlot("fig_value_S", [
   {x:D.S_grid, y:D.value_S, name:"Value today (BSM)", line:{color:C[0]}},
@@ -130,8 +187,9 @@ Plotly.newPlot("fig_approx", [
 const fd = D.fd;
 document.getElementById("tbl_fd").innerHTML = "<h3 style='font-size:14px;margin:4px 0 8px'>Greek validation</h3><table style='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums'><tr style='text-align:left;color:#5b6475'><th>Greek</th><th>Analytic</th><th>Finite diff.</th><th>Bump</th><th>Rel. diff</th></tr>" +
   fd.map(r=>`<tr style='border-top:1px solid #e3e6ec'><td style='padding:5px 0'>${r.greek}</td><td>${fmt(r.primary,5)}</td><td>${fmt(r.fd,5)}</td><td>${r.bump}</td><td>${fmt(r.rel,2)}%</td></tr>`).join("") + "</table>";
+document.getElementById("memo").innerHTML = D.memo_html || "";
 document.getElementById("footer").textContent =
-  "Greeks are local sensitivities computed with analytic Black-Scholes-Merton formulas and validated against finite differences on the course CRR American price. They are not forecasts. Source: valuation_option_lab.ipynb (Module 5 sections).";
+  "Greeks are local sensitivities computed with analytic Black-Scholes-Merton formulas and validated against finite differences on the course CRR American price. They are not forecasts. Source: valuation_option_lab.ipynb. Course dashboard: index.html.";
 </script>
 </body>
 </html>

@@ -1813,5 +1813,148 @@
     "TOTAL Greek estimate": 4.822921725808795,
     "full CRR repricing": 4.851250067831344,
     "approximation error": -0.02832834202254908
+  },
+  "m4": {
+    "values": {
+      "Analyst scenario": 30.234254630511682,
+      "CRR American": 36.064506620577305,
+      "Bid": 31.3,
+      "Midpoint": 31.775,
+      "Ask": 32.25
+    },
+    "anchors": {
+      "Market price": 310.11,
+      "Student DCF": 280.98,
+      "Comparable companies": 343.23,
+      "Analyst median": 360.0,
+      "Analyst mean": 361.6666666666667
+    },
+    "targets": [
+      {
+        "analyst": "Truist Securities",
+        "target": 370.0,
+        "date": "2026-09-23"
+      },
+      {
+        "analyst": "Evercore ISI (John Pancari)",
+        "target": 320.0,
+        "date": "2026-09-28"
+      },
+      {
+        "analyst": "UBS (Erika Najarian)",
+        "target": 345.0,
+        "date": "2026-10-05"
+      },
+      {
+        "analyst": "TD Cowen (Moshe Orenbuch)",
+        "target": 335.0,
+        "date": "2026-10-06"
+      },
+      {
+        "analyst": "BMO Capital (Andrew Bauch)",
+        "target": 380.0,
+        "date": "2026-10-09"
+      },
+      {
+        "analyst": "Morgan Stanley (Betsy Graseck)",
+        "target": 380.0,
+        "date": "2026-10-12"
+      },
+      {
+        "analyst": "JPMorgan (Richard Shane)",
+        "target": 360.0,
+        "date": "2026-10-12"
+      },
+      {
+        "analyst": "Barclays",
+        "target": 340.0,
+        "date": "2026-10-26"
+      },
+      {
+        "analyst": "Keefe Bruyette & Woods",
+        "target": 425.0,
+        "date": "2026-11-04"
+      }
+    ],
+    "states": [
+      {
+        "state": "Severe bear",
+        "quantile": 0.05,
+        "terminal_price": 326.0,
+        "subjective_weight": 0.1,
+        "option_payoff": 0.0,
+        "weighted_payoff": 0.0
+      },
+      {
+        "state": "Bear",
+        "quantile": 0.25,
+        "terminal_price": 340.0,
+        "subjective_weight": 0.2,
+        "option_payoff": 10.0,
+        "weighted_payoff": 2.0
+      },
+      {
+        "state": "Base",
+        "quantile": 0.5,
+        "terminal_price": 360.0,
+        "subjective_weight": 0.4,
+        "option_payoff": 30.0,
+        "weighted_payoff": 12.0
+      },
+      {
+        "state": "Bull",
+        "quantile": 0.75,
+        "terminal_price": 380.0,
+        "subjective_weight": 0.2,
+        "option_payoff": 50.0,
+        "weighted_payoff": 10.0
+      },
+      {
+        "state": "Tail",
+        "quantile": 0.95,
+        "terminal_price": 407.0,
+        "subjective_weight": 0.1,
+        "option_payoff": 77.0,
+        "weighted_payoff": 7.7
+      }
+    ],
+    "conv": [
+      {
+        "steps": 25,
+        "price": 35.72526049078527
+      },
+      {
+        "steps": 50,
+        "price": 36.209190258296516
+      },
+      {
+        "steps": 100,
+        "price": 35.9983433931266
+      },
+      {
+        "steps": 200,
+        "price": 36.1051882152401
+      },
+      {
+        "steps": 500,
+        "price": 36.06450606722805
+      }
+    ],
+    "validation": {
+      "valid_risk_neutral_probability": true,
+      "inside_theoretical_bounds": true,
+      "put_call_parity_pass": true,
+      "convergence_pass": true,
+      "parity_residual": -1.595878984517185e-11,
+      "convergence_gap": -0.040682148012045616
+    },
+    "lattice": {
+      "steps": 500,
+      "u": 1.0146792060129977,
+      "d": 0.9855331557737573,
+      "p_star": 0.4987406931760482
+    },
+    "early_ex": 5.533492526410555e-07,
+    "dist_msg": "Analyst targets are narrower than the volatility input used by CRR."
   }
 }
