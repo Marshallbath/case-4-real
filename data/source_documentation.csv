@@ -2,7 +2,7 @@ input_name,value,observation_date,source,method_or_note
 Spot price,308.43,2026-12-07,FinancialContent / StreetInsider quote page,Official NYSE closing price
 Strike,330,2026-12-07,Selected contract AXP271217C00330000,American-style listed call; multiplier 100
 Maturity (years),1.0274,2026-12-07,Expiration 2027-12-17 (Stock Options Channel expiration list),375 calendar days / 365
-Risk-free rate,0.0467,2026-12-04,U.S. Treasury 1-year par yield via StockMarketWatch,v1 uses the quoted par yield; v2 converts to continuous: 2 ln(1 + y/2) = 0.0462
+Risk-free rate,0.0462,2026-12-04,U.S. Treasury 1-year par yield via StockMarketWatch,v1 uses the quoted par yield; v2 converts to continuous: 2 ln(1 + y/2) = 0.0462
 Dividend yield,0.0123,2026-12-07,FinancialContent quote page; $0.95 quarterly dividend (Zacks Q3 2026),3.80 / 308.43; continuous yield
 Volatility,0.28,PLACEHOLDER,PLACEHOLDER - replace with broker implied volatility for AXP271217C00330000,30-day ATM IV was about 25% in Oct 2026 (OptionCharts)
 Option bid,29.10,PLACEHOLDER,PLACEHOLDER - replace with broker bid observed 2026-12-07,No free source returned a live quote for this long-dated contract
