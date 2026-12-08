@@ -1,0 +1,120 @@
+
+<style>
+#m5wrap{max-width:1500px;margin:auto;padding:0 28px 38px}
+#m5wrap .m5-hero{background:linear-gradient(120deg,#0b2747,#173f68);color:#fff;border-radius:16px;padding:20px 24px;margin:6px 0 16px;border-bottom:4px solid #0fa99d}
+#m5wrap .m5-eyebrow{color:#ffc44f;font-size:12px;font-weight:850;letter-spacing:.16em}
+#m5wrap .m5-hero h2{font-size:26px;margin:6px 0 4px;letter-spacing:-.03em}
+#m5wrap .m5-hero p{margin:0;color:#d8e4ef;font-size:13px}
+#m5wrap .m5-banner{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#fff7e6;color:#8a5a00;font-size:12px}
+#m5wrap .m5-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#m5wrap .m5-kpi{background:#fff;border:1px solid #d6e1eb;border-radius:16px;box-shadow:0 10px 28px rgba(11,39,71,.08);padding:16px 18px;border-top:4px solid #0fa99d}
+#m5wrap .m5-kpi .name{font-size:10px;font-weight:850;letter-spacing:.09em;color:#5b6f85;text-transform:uppercase}
+#m5wrap .m5-kpi .val{font-size:26px;font-weight:850;letter-spacing:-.03em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+#m5wrap .m5-kpi .unit{font-size:11px;color:#5b6f85}
+#m5wrap .m5-kpi .contract{font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+#m5wrap .m5-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+#m5wrap .m5-card{background:#fff;border:1px solid #d6e1eb;border-radius:16px;box-shadow:0 10px 28px rgba(11,39,71,.08);padding:12px;min-width:0}
+#m5wrap .m5-card h3{font-size:16px;margin:6px 8px 2px}
+#m5wrap .m5-note{color:#5b6f85;font-size:11.5px;margin:6px 8px 4px;line-height:1.45}
+#m5wrap .m5-memo{padding:20px 26px;line-height:1.6;font-size:14px}
+#m5wrap .m5-foot{color:#5b6f85;font-size:11px;margin-top:10px}
+@media(max-width:1000px){#m5wrap .m5-grid{grid-template-columns:1fr}#m5wrap .m5-kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section id="m5wrap">
+  <div class="m5-hero"><div class="m5-eyebrow">MODULE 5 EXTENSION</div><h2>Option Greeks and risk sensitivity</h2><p id="m5sub"></p><div class="m5-banner" id="m5banner" style="display:none"></div></div>
+  <div class="m5-kpis" id="m5_kpis"></div>
+  <div class="m5-grid">
+    <div class="m5-card"><div id="m5_fig_value_S"></div><p class="m5-note">Option value across stock prices today, compared with intrinsic value at expiry.</p></div>
+    <div class="m5-card"><div id="m5_tbl_fd" style="padding:6px 10px"></div><p class="m5-note">Greek validation: analytic values compared with central finite differences on the course CRR American price.</p></div>
+    <div class="m5-card"><div id="m5_fig_delta"></div><p class="m5-note">Delta rises from 0 toward e<sup>−qT</sup> as the call moves into the money. Closer to expiry the transition becomes a step near the strike.</p></div>
+    <div class="m5-card"><div id="m5_fig_gamma"></div><p class="m5-note">Gamma is the curvature of value and peaks near the strike. It grows sharply as time to expiry shrinks, which is where nonlinear exposure is greatest.</p></div>
+    <div class="m5-card"><div id="m5_fig_vega_S"></div><p class="m5-note">Vega in dollars per 1 volatility point. It is largest near the money for this long-dated option.</p></div>
+    <div class="m5-card"><div id="m5_fig_vega_sig"></div><p class="m5-note">Vega across volatility levels at the current stock price.</p></div>
+    <div class="m5-card"><div id="m5_fig_theta_S"></div><p class="m5-note">Theta in dollars per calendar day. Decay is largest near the strike.</p></div>
+    <div class="m5-card"><div id="m5_fig_theta_T"></div><p class="m5-note">Theta across time to expiry at the current stock price. For this out-of-the-money strike, daily decay peaks some weeks before expiry and then fades.</p></div>
+  </div>
+  <div class="m5-card"><div id="m5_fig_approx"></div><p class="m5-note">Change in option value per share. The delta-only estimate is linear. Delta-gamma adds curvature. Full repricing uses the CRR American lattice. The gap widens for larger moves because the Greeks themselves change.</p></div>
+  <div class="m5-hero" style="margin-top:24px"><div class="m5-eyebrow">INTEGRATED DECISION MEMO</div><h2>Decision memo</h2><p>Generated from the notebook results; also in MEMO.md and notebook Section 14.</p></div>
+  <div class="m5-card m5-memo"><!--__MEMO__--></div>
+  <div class="m5-foot" id="m5footer"></div>
+</section>
+<script>
+(function(){
+
+const D = /*__PAYLOAD__*/null;
+const m = D.meta;
+const fmt = (x, d=2) => Number(x).toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d});
+
+document.getElementById("m5sub").textContent =
+  `Valuation date ${m.date} · S = $${fmt(m.S0)} · K = $${fmt(m.K)} · T = ${fmt(m.T,3)} yr · r = ${(m.r*100).toFixed(2)}% (cont.) · q = ${(m.q*100).toFixed(2)}% · σ = ${(m.sigma*100).toFixed(1)}%`;
+if (m.placeholder) {
+  const b = document.getElementById("m5banner");
+  b.style.display = "block";
+  b.textContent = "Market bid, ask and implied volatility are placeholders until they're replaced with the broker quote for the valuation date. Model values and Greeks are computed from the current inputs.";
+}
+const G = D.greeks;
+const kp = [
+  ["Delta", G.delta, 4, "$ per $1 in S, per share", G.delta*D.mult, "per $1 in S, per contract"],
+  ["Gamma", G.gamma, 5, "Δ per $1 in S, per share", G.gamma*D.mult, "Δ shares per $1, per contract"],
+  ["Vega", G.vega, 3, "$ per 1 vol point, per share", G.vega*D.mult, "$ per vol point, per contract"],
+  ["Theta", G.theta, 4, "$ per calendar day, per share", G.theta*D.mult, "$ per day, per contract"],
+  ["Rho", G.rho, 3, "$ per 1 pct-pt in r, per share", G.rho*D.mult, "$ per pct-pt, per contract"],
+];
+document.getElementById("m5_kpis").innerHTML = kp.map(k =>
+  `<div class="m5-kpi"><div class="name">${k[0]}</div><div class="val">${fmt(k[1],k[2])}</div><div class="unit">${k[3]}</div><div class="contract">${fmt(k[4],2)} <span class="unit">${k[5]}</span></div></div>`).join("");
+
+const base = {margin:{l:60,r:20,t:48,b:52}, font:{family:"Inter, Segoe UI, Arial", size:12, color:"#10243d"},
+  paper_bgcolor:"rgba(0,0,0,0)", plot_bgcolor:"rgba(0,0,0,0)", hovermode:"x unified", legend:{orientation:"h", y:-0.22},
+  xaxis:{gridcolor:"#eef0f4", zeroline:false}, yaxis:{gridcolor:"#eef0f4", zeroline:false}};
+const cfg = {responsive:true, displaylogo:false};
+const C = ["#197ba6", "#d94d4d", "#0fa99d", "#e2a72d", "#68798e"];
+function marks(extra={}) {
+  return { shapes:[
+    {type:"line", x0:m.S0, x1:m.S0, yref:"paper", y0:0, y1:1, line:{color:"#1d2433", width:1, dash:"dot"}},
+    {type:"line", x0:m.K,  x1:m.K,  yref:"paper", y0:0, y1:1, line:{color:"#d1495b", width:1, dash:"dash"}}],
+    annotations:[
+    {x:m.S0, yref:"paper", y:1.02, text:`S₀ $${fmt(m.S0,0)}`, showarrow:false, font:{size:11}, xanchor:"right"},
+    {x:m.K, yref:"paper", y:1.02, text:`K $${fmt(m.K,0)}`, showarrow:false, font:{size:11, color:"#d1495b"}, xanchor:"left"}], ...extra };
+}
+const L = (title, xt, yt, extra={}) => Object.assign({}, base, {title:{text:title, x:0.02, font:{size:14}},
+  xaxis:Object.assign({}, base.xaxis, {title:xt}), yaxis:Object.assign({}, base.yaxis, {title:yt})}, extra);
+
+
+
+
+
+// ---------------- Module 5 ----------------
+// Value vs S
+Plotly.newPlot("m5_fig_value_S", [
+  {x:D.S_grid, y:D.value_S, name:"Value today (BSM)", line:{color:C[0]}},
+  {x:D.S_grid, y:D.S_grid.map(s=>Math.max(s-m.K,0)), name:"Intrinsic value at expiry", line:{color:C[4], dash:"dot"}}],
+  L("Option value vs stock price", "Stock price (USD)", "USD per share", marks()), cfg);
+// Delta / gamma
+const sl = (obj, i) => Object.keys(obj).map((k,j)=>({x:D.S_grid, y:obj[k], name:k, line:{color:C[j], width: j===0?2.5:1.5}}));
+Plotly.newPlot("m5_fig_delta", sl(D.delta), L("Delta vs stock price", "Stock price (USD)", "Delta ($ per $1)", marks()), cfg);
+Plotly.newPlot("m5_fig_gamma", sl(D.gamma), L("Gamma vs stock price", "Stock price (USD)", "Gamma (Δ per $1)", marks()), cfg);
+// Vega
+Plotly.newPlot("m5_fig_vega_S", [{x:D.S_grid, y:D.vega_S, name:"Vega", line:{color:C[2]}}],
+  L("Vega vs stock price", "Stock price (USD)", "$ per 1 vol point", marks()), cfg);
+Plotly.newPlot("m5_fig_vega_sig", [{x:D.sig_grid.map(v=>v*100), y:D.vega_sig, name:"Vega", line:{color:C[2]}}],
+  L("Vega vs volatility", "Volatility (%)", "$ per 1 vol point", {shapes:[{type:"line", x0:m.sigma*100, x1:m.sigma*100, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#1d2433", width:1}}],
+    annotations:[{x:m.sigma*100, yref:"paper", y:1.02, text:`σ ${(m.sigma*100).toFixed(0)}%`, showarrow:false, font:{size:11}}]}), cfg);
+// Theta
+Plotly.newPlot("m5_fig_theta_S", [{x:D.S_grid, y:D.theta_S, name:"Theta", line:{color:C[3]}}],
+  L("Theta vs stock price", "Stock price (USD)", "$ per calendar day", marks()), cfg);
+Plotly.newPlot("m5_fig_theta_T", [{x:D.T_grid.map(t=>t*365), y:D.theta_T, name:"Theta", line:{color:C[3]}}],
+  L("Theta vs time to expiry", "Days to expiry", "$ per calendar day", {xaxis:Object.assign({}, base.xaxis, {title:"Days to expiry", autorange:"reversed"})}), cfg);
+// Approximation
+Plotly.newPlot("m5_fig_approx", [
+  {type:"bar", x:D.approx.move, y:D.approx.d, name:"Delta only", marker:{color:C[4]}},
+  {type:"bar", x:D.approx.move, y:D.approx.dg, name:"Delta + gamma", marker:{color:C[0]}},
+  {type:"bar", x:D.approx.move, y:D.approx.full, name:"Full CRR repricing", marker:{color:C[2]}}],
+  L("Estimated vs actual change in option value", "Stock price move", "Δ option value (USD per share)", {barmode:"group"}), cfg);
+const fd = D.fd;
+document.getElementById("m5_tbl_fd").innerHTML = "<h3 style='font-size:14px;margin:4px 0 8px'>Greek validation</h3><table style='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums'><tr style='text-align:left;color:#5b6475'><th>Greek</th><th>Analytic</th><th>Finite diff.</th><th>Bump</th><th>Rel. diff</th></tr>" +
+  fd.map(r=>`<tr style='border-top:1px solid #e3e6ec'><td style='padding:5px 0'>${r.greek}</td><td>${fmt(r.primary,5)}</td><td>${fmt(r.fd,5)}</td><td>${r.bump}</td><td>${fmt(r.rel,2)}%</td></tr>`).join("") + "</table>";
+document.getElementById("m5footer").textContent =
+  "Greeks are local sensitivities computed with analytic Black-Scholes-Merton formulas and validated against finite differences on the course CRR American price. They are not forecasts. Source: valuation_option_lab.ipynb. Course dashboard: index.html.";
+
+})();
+</script>
