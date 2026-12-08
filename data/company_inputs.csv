@@ -1,2 +1,2 @@
 company,ticker,valuation_date,spot,strike,maturity_years,risk_free_rate,dividend_yield,volatility,volatility_type,option_type,exercise_style,lattice_steps,market_bid,market_ask,dcf_value,comps_value
-American Express Company,AXP,2026-12-08,310.11,330,1.0247,0.0462,0.0123,0.3219,implied,call,american,500,31.30,32.25,349.79,343.23
+American Express Company,AXP,2026-12-08,310.11,330,1.0247,0.0462,0.0123,0.3219,implied,call,american,500,31.30,32.25,280.98,343.23

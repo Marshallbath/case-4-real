@@ -15,7 +15,7 @@
     "lattice_steps": 500,
     "market_bid": 31.3,
     "market_ask": 32.25,
-    "dcf_value": 349.79,
+    "dcf_value": 280.98,
     "comps_value": 343.23,
     "market_mid": 31.775
   },
@@ -41,7 +41,7 @@
   "valuation": {
     "Current market": 310.11,
     "Comparable companies": 343.23,
-    "Student DCF": 349.79,
+    "Student DCF": 280.98,
     "Analyst median": 360.0
   },
   "states": [
